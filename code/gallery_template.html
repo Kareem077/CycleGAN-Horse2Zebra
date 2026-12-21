@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CycleGAN on horse2zebra | Test results</title>
+<style>
+:root{--ink:#172e2a;--teal:#08685d;--grey:#536964;--line:#cbd6cf;--rust:#a64929;--paper:#fbfaf6}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 32px 38px;max-width:1070px;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+a{color:var(--teal);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:none;background:none;padding:0}
+button:hover,a:hover{color:var(--rust)}
+:focus-visible{outline:3px solid #ca652e;outline-offset:3px}
+[hidden],.compact .extended{display:none!important}
+.mast,header,.notes,.top,nav,.tools,footer,.dlgbar,.modes,.scores span,.kicker{display:flex;align-items:center;gap:12px}
+.mast,header,.notes,footer,.dlgbar,.top,.scores span{justify-content:space-between}
+.mast{border-bottom:1px solid var(--ink);padding:23px 0 17px;font-size:14px}
+.kicker,.num,figcaption,.file,.over{font:600 12px/1.4 Consolas,monospace;text-transform:uppercase;letter-spacing:1.6px}
+.kicker:before{content:'';width:38px;height:20px;display:inline-block;background:repeating-linear-gradient(115deg,var(--ink) 0 4px,transparent 4px 8px)}
+.top{padding:27px 0;gap:5%}
+h1,h2{margin:0;font:normal 48px/1.12 Georgia,serif;letter-spacing:-1.6px}
+h1 em{font-weight:normal;color:var(--teal)}
+p{margin:0}
+.intro p{max-width:510px;margin-top:12px;color:var(--grey)}
+.summary{min-width:42%}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 0 8px 11px;text-align:right;border-bottom:1px solid var(--line);font-weight:500;white-space:nowrap}
+th:first-child{text-align:left;padding-left:0}
+thead th{font-size:12px;color:var(--grey)}
+td:nth-child(3){color:var(--teal);font-weight:700}
+details{margin:0 0 10px;color:var(--grey);font-size:14px}
+summary{cursor:pointer;width:fit-content;color:var(--teal);font-weight:600}
+details p{max-width:860px;margin:9px 0}
+nav{margin-top:19px;border-bottom:1px solid var(--line);gap:30px}
+nav button,.over{padding:10px 0;color:var(--grey);font-weight:600;font-size:14px;border-bottom:3px solid transparent}
+nav button[aria-pressed=true],.over{border-color:var(--teal);color:var(--teal)}
+nav span{font-weight:400;padding-left:4px}
+.full .over{display:none}
+.tools{flex-wrap:wrap;margin-top:15px;font-size:14px}
+.tools :is(input,select){border-radius:4px;border:1px solid #aebdb6;padding:7px 12px;background:white;max-width:100%}
+.tools small{font-size:14px;color:var(--grey)}
+article{border-bottom:1px solid var(--line);padding:24px 0 26px;break-inside:avoid}
+header{margin-bottom:17px}
+.num{font-size:15px;color:var(--rust)}
+h2{font-size:27px;letter-spacing:-.7px}
+.file{font-weight:400;letter-spacing:0;text-transform:none;color:var(--grey);font-size:13px}
+.compare{margin-left:auto;background:var(--teal);color:#fff;font-size:14px;font-weight:600;padding:7px 15px;border-radius:4px}
+.compare:hover{background:#154c45;color:white}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+figure{margin:0}
+figcaption{margin-bottom:7px;font-size:12px;letter-spacing:1.2px;color:var(--grey)}
+figure:nth-child(2) figcaption{color:var(--teal)}
+img{display:block;width:100%;height:auto;aspect-ratio:1/1}
+.notes{align-items:flex-start;gap:6%;margin-top:14px}
+.notes p{font-size:16px;max-width:70ch}
+.scores{min-width:170px;font-size:14px;color:var(--grey);margin-left:auto;font-variant-numeric:tabular-nums}
+.scores b{color:var(--ink)}
+.scores span+span b{color:var(--teal)}
+p:empty+.scores{display:flex;gap:24px}
+footer{padding:20px 0;font-size:14px;flex-wrap:wrap}
+dialog{background:var(--paper);color:var(--ink);border:0;border-radius:6px;padding:20px;width:min(94vw,600px,calc(100dvh - 135px))}
+dialog::backdrop{background:#0b211ec9}
+.dlgbar{font-size:14px;font-weight:600}
+.dlgbar button{font-size:22px;line-height:1}
+.modes{font-size:14px;margin:10px 0;gap:6px;flex-wrap:wrap}
+.modes button{padding:5px 8px;border-radius:3px}
+.modes button[aria-pressed=true]{background:var(--teal);color:#fff}
+#overlay{position:relative;overflow:hidden;--pct:50%}
+#upper{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--pct)) 0 0)}
+#overlay:after{content:'';position:absolute;left:var(--pct);top:0;bottom:0;width:2px;background:white;box-shadow:0 0 2px #172e2a;pointer-events:none}
+#overlay input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+#overlay:focus-within{outline:3px solid var(--rust)}
+#overlay output{position:absolute;bottom:12px;left:clamp(20px,var(--pct),calc(100% - 20px));transform:translateX(-50%);pointer-events:none;background:white;color:var(--ink);border-radius:20px;width:36px;text-align:center;line-height:34px;font-size:22px;z-index:2}
+.tip{font-size:13px;color:var(--grey);margin-top:8px}
+@media(max-width:860px){
+.top{display:block;padding:18px 0}.summary{margin-top:15px}.intro p{max-width:none}h1{font-size:39px}h2{font-size:23px}
+header{flex-wrap:wrap}.file{order:4;width:100%}nav{gap:17px}.strip{gap:8px}.notes{gap:22px}
+}
+@media(max-width:650px){
+body{padding:0 16px 16px}.kicker{font-size:10px;letter-spacing:1px;gap:6px}.kicker:before{width:23px;height:16px}.mast a{font-size:12px}
+table{font-size:12px}td,th{padding:6px 0 6px 4px}thead th{font-size:11px}
+h1{font-size:34px}.intro p,.notes p{font-size:15px}nav{justify-content:space-between;align-items:stretch;gap:8px}
+nav button{font-size:13px}nav span{display:block}header{gap:8px}h2{font-size:21px;flex:1}
+.compare{font-size:12px;padding:7px 8px}.strip{grid-template-columns:1fr 1fr;gap:12px 8px}
+figure:last-child{grid-column:span 2;width:calc(50% - 4px);justify-self:center}
+figcaption{font-size:10px;letter-spacing:.25px}.notes{display:block;margin-top:10px}
+.scores{margin-top:10px;display:flex;gap:18px;flex-wrap:wrap}p:empty+.scores{gap:18px}.scores span{gap:6px}
+}
+@media print{
+nav,.compare,.tools,.mast a,footer{display:none!important}body{padding:0}article{padding:10px 0}
+.strip{grid-template-columns:repeat(3,1fr)}figure:last-child{grid-column:auto;width:100%}
+}
+</style>
+<noscript><style>.compare,nav{display:none}</style></noscript>
+</head>
+<body class="{{MODE}}" id="top">
+<div class="mast"><span class="kicker">CycleGAN &nbsp; / &nbsp; horse2zebra</span><a download="metrics.csv" href="{{CSV}}">Download CSV ↓</a></div>
+<div class="top">
+<div class="intro"><h1>Horses <em>and</em> zebras</h1>
+<p>Can a model change an animal’s coat and recover the original scene? Two pretrained CycleGAN generators made the round trip on 260 test photographs.</p></div>
+<div class="summary"><table aria-label="Full test results"><thead><tr><th>Translation cycle</th><th>Images</th><th>Cycle MAE</th><th>Closer</th></tr></thead><tbody>{{TABLE}}</tbody></table></div>
+</div>
+<details><summary>How to read the results</summary>
+<p>The first image is the test photograph. The second shows the first generator’s output. The third shows what the other generator recovered from that output. Each image is 256 × 256 pixels.</p>
+<p>Both scores measure the mean absolute difference from the original over all red, green and blue values on a 0–255 scale. First pass measures how much the translation changed. Cycle MAE measures the reconstruction error. The table gives the mean cycle MAE for each test split. “Closer” counts images with a lower error after the return trip.</p>
+<p>There is no paired target photograph. Low cycle error alone cannot establish that the generated animal looks realistic. The five report examples were selected visually. The CSV contains measurements for all 260 images.</p>
+</details>
+<nav aria-label="Results">
+<div class="over">Five selected examples</div>
+<button class="extended" data-filter="pick" aria-pressed="true">Report examples <span>5</span></button>
+<button class="extended" data-filter="testA" aria-pressed="false">Horse → zebra <span>120</span></button>
+<button class="extended" data-filter="testB" aria-pressed="false">Zebra → horse <span>140</span></button>
+</nav>
+<div class="tools" hidden><input id="query" type="search" aria-label="Filter by filename" placeholder="Find a filename">
+<select aria-label="Order images" id="sort"><option value="name">Filename</option><option value="desc">Highest cycle MAE first</option><option value="asc">Lowest cycle MAE first</option></select>
+<small id="count" aria-live="polite"></small></div>
+<main>{{FIGURES}}</main>
+<footer><span>Method and data &nbsp; <a href="https://junyanz.github.io/CycleGAN/">Zhu et al., ICCV 2017</a> &nbsp; · &nbsp; <a href="https://github.com/junyanz/pytorch-CycleGAN-and-pix2pix">PyTorch implementation</a></span><a href="#top">Back to top ↑</a></footer>
+<dialog aria-labelledby="modalName">
+<div class="dlgbar"><span id="modalName"></span><button aria-label="Close comparison" id="close">×</button></div>
+<div class="modes"><span>Original vs.</span><button data-index="1" aria-pressed="true">Generated</button><button data-index="2" aria-pressed="false">Reconstructed</button></div>
+<div id="overlay"><img id="under" alt="Generated image"><img id="upper" alt="Original image"><output aria-hidden="true">↔</output><input type="range" min="0" max="100" value="50" aria-label="Portion of original visible"></div>
+<p class="tip">Drag across the photo or use the arrow keys. The original is on the left.</p>
+</dialog>
+<script>
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const rows=$$('article'), search=$('#query'), sort=$('#sort'), dlg=$('dialog'), range=$('#overlay input');
+let filter='pick', images;
+function show(){
+  $('.tools').hidden=filter==='pick';
+  const visible=rows.filter(el=>{
+    const yes=filter==='pick'?el.dataset.pick==='1':el.dataset.split===filter && el.dataset.name.includes(search.value.trim().toLowerCase());
+    el.hidden=!yes;
+    return yes;
+  });
+  if(filter!=='pick')visible.sort((a,b)=>sort.value==='name'?a.dataset.name.localeCompare(b.dataset.name):(a.dataset.error-b.dataset.error)*(sort.value==='asc'?1:-1));
+  $('main').append(...visible);
+  $('#count').textContent=visible.length===0?'No matching files':visible.length+' of '+rows.filter(el=>el.dataset.split===filter).length;
+}
+$$('nav button').forEach(btn=>btn.onclick=()=>{
+  filter=btn.dataset.filter;search.value='';
+  $$('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+  show();
+});
+sort.onchange=search.oninput=show;
+function compare(i){
+  $('#under').src=images[i].src;
+  $('#under').alt=images[i].alt;
+  $$('.modes button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.index===i)));
+}
+range.oninput=()=>$('#overlay').style.setProperty('--pct',range.value+'%');
+$$('.compare').forEach(btn=>btn.onclick=()=>{
+  const row=btn.closest('article');
+  images=row.querySelectorAll('img');
+  $('#upper').src=images[0].src;$('#modalName').textContent=row.dataset.name;
+  range.value=50;range.oninput();compare(1);dlg.showModal();range.focus();
+});
+$$('.modes button').forEach(btn=>btn.onclick=()=>{compare(+btn.dataset.index);range.focus()});
+$('#close').onclick=()=>dlg.close();
+dlg.onclick=e=>{if(e.target===dlg && !dlg.matches(':hover'))dlg.close()};
+show();
+</script>
+</body></html>

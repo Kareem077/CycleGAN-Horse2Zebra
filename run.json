@@ -1,0 +1,39 @@
+{
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "python": "3.11.9",
+  "torch": "2.5.1+cu121",
+  "numpy": "2.2.5",
+  "pillow": "11.2.1",
+  "cuda": "12.1",
+  "parameters_each": 11378179,
+  "checkpoints_url": "https://efrosgans.eecs.berkeley.edu/cyclegan/pretrained_models/",
+  "checkpoints_sha256": {
+    "horse2zebra": "5bfc34b154035be1cd592cd273fdf328810bee4756044c9cf7deb8d4b6d2fadb",
+    "zebra2horse": "839095a46c20b2c38fbadae9d626b2a7646035159483d29f4735eedde1de3059"
+  },
+  "metric": "Mean absolute RGB error in 8-bit levels, averaged over 256 x 256 x 3 values",
+  "splits": {
+    "testA": {
+      "n": 120,
+      "translation_mean": 24.322026358710396,
+      "cycle_mean": 12.770380528767904,
+      "cycle_median": 11.603403727213541,
+      "cycle_quartiles": [
+        9.543876647949219,
+        14.879405975341797
+      ],
+      "closer_after_cycle": 115
+    },
+    "testB": {
+      "n": 140,
+      "translation_mean": 25.85186044602167,
+      "cycle_mean": 13.172899736676897,
+      "cycle_median": 12.43701680501302,
+      "cycle_quartiles": [
+        10.42270278930664,
+        15.040382385253906
+      ],
+      "closer_after_cycle": 136
+    }
+  }
+}
